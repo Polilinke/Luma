@@ -10,11 +10,11 @@ rustfft = "6.4"
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 directories = "6"
-windows-numerics = "0.2"
+windows-numerics = "0.101"
 
 [target.'cfg(windows)'.dependencies]
 wasapi = "0.28"
-windows = { version = "0.61", features = [
+windows = { version = "0.62.2", features = [
     "Foundation",
     "Media_Control",
     "Storage_Streams",
