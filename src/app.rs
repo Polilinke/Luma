@@ -182,25 +182,25 @@ impl Renderer {
                 let ambient_length = 5.0 + wave * (5.0 + pulse * 7.0);
                 let inner = 112.0;
                 let outer = inner + ambient_length;
-                let start = Vector2::new(centre.x + angle.cos() * inner, centre.y + angle.sin() * inner);
-                let end = Vector2::new(centre.x + angle.cos() * outer, centre.y + angle.sin() * outer);
+                let start = Vector2::new(centre.X + angle.cos() * inner, centre.Y + angle.sin() * inner);
+                let end = Vector2::new(centre.X + angle.cos() * outer, centre.Y + angle.sin() * outer);
                 let brush = if index % 2 == 0 { &self.cyan } else { &self.violet };
                 self.target.DrawLine(start, end, brush, 2.6, None::<&windows::Win32::Graphics::Direct2D::ID2D1StrokeStyle>);
             }
 
             // Centre disc is the reserved circular album-art viewport.
             // GSMTC thumbnail decoding and circular bitmap clipping follow next.
-            let cover_shadow = ellipse(centre.x, centre.y, 76.0, 76.0);
+            let cover_shadow = ellipse(centre.X, centre.Y, 76.0, 76.0);
             self.target.FillEllipse(&cover_shadow, &self.glass_edge);
-            let cover = ellipse(centre.x, centre.y, 72.0, 72.0);
+            let cover = ellipse(centre.X, centre.Y, 72.0, 72.0);
             self.target.FillEllipse(&cover, &self.glass);
-            let inner_ring = ellipse(centre.x, centre.y, 67.0, 67.0);
+            let inner_ring = ellipse(centre.X, centre.Y, 67.0, 67.0);
             self.target.DrawEllipse(&inner_ring, &self.white, 1.0, None::<&windows::Win32::Graphics::Direct2D::ID2D1StrokeStyle>);
 
             // Minimal Luma mark.
-            let mark_top = Vector2::new(centre.x - 10.0, centre.y - 22.0);
-            let mark_bottom = Vector2::new(centre.x - 10.0, centre.y + 20.0);
-            let mark_end = Vector2::new(centre.x + 16.0, centre.y + 20.0);
+            let mark_top = Vector2::new(centre.X - 10.0, centre.Y - 22.0);
+            let mark_bottom = Vector2::new(centre.X - 10.0, centre.Y + 20.0);
+            let mark_end = Vector2::new(centre.X + 16.0, centre.Y + 20.0);
             self.target.DrawLine(mark_top, mark_bottom, &self.cyan, 5.0, None::<&windows::Win32::Graphics::Direct2D::ID2D1StrokeStyle>);
             self.target.DrawLine(mark_bottom, mark_end, &self.cyan, 5.0, None::<&windows::Win32::Graphics::Direct2D::ID2D1StrokeStyle>);
 
