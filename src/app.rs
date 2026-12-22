@@ -178,7 +178,7 @@ impl Renderer {
             // Circular radial bars; every bar begins outside the cover gap.
             for index in 0..64 {
                 let angle = index as f32 * TAU / 64.0 - std::f32::consts::FRAC_PI_2;
-                let wave = (0.5 + 0.5 * (elapsed * 0.9 + index as f32 * 0.31).sin());
+                let wave = 0.5 + 0.5 * (elapsed * 0.9 + index as f32 * 0.31).sin();
                 let ambient_length = 5.0 + wave * (5.0 + pulse * 7.0);
                 let inner = 112.0;
                 let outer = inner + ambient_length;
