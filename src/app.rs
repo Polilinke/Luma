@@ -2,9 +2,9 @@
 //! This milestone intentionally opens as a normal, non-topmost window.
 //! Desktop-host attachment is kept separate until it can be tested safely.
 use std::{cell::RefCell, error::Error, f32::consts::TAU, time::Instant};
+use windows_numerics::Vector2;
 use windows::{
     core::{w, Result as WinResult},
-    Foundation::Numerics::Vector2,
     Win32::{
         Foundation::{HWND, LPARAM, LRESULT, WPARAM},
         Graphics::Direct2D::{
