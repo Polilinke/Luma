@@ -1,13 +1,18 @@
 [package]
 name = "luma"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "A lightweight native Windows desktop audio visualizer"
 license = "MIT"
 
 [dependencies]
+rustfft = "6.4"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+directories = "6"
 
 [target.'cfg(windows)'.dependencies]
+wasapi = "0.28"
 windows = { version = "0.61", features = [
     "Foundation",
     "Media_Control",
