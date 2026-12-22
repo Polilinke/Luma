@@ -57,7 +57,7 @@ impl SpectrumAnalyzer {
         let mut buffer = vec![Complex::new(0.0, 0.0); size];
         for (i, sample) in samples[start..].iter().take(size).enumerate() {
             let hann = 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / (size - 1) as f32).cos();
-            buffer[i].re = sample * hann;
+            buffer[i].re = *sample * hann;
         }
 
         let fft = self.planner.plan_fft_forward(size);
