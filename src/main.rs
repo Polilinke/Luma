@@ -3,7 +3,9 @@
 mod app;
 mod artwork;
 mod audio;
+mod settings;
 mod spectrum;
+mod visualizer;
 
 fn main() {
     if let Err(error) = app::run() {
