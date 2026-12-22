@@ -7,19 +7,19 @@ use windows::{
     core::{w, Result as WinResult},
     Win32::{
         Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM},
-        Graphics::Direct2D::{
-            Common::D2D1_COLOR_F,
+        Graphics::{Gdi::{BeginPaint, EndPaint, PAINTSTRUCT}, Direct2D::{
             D2D1CreateFactory, D2D1_FACTORY_TYPE_SINGLE_THREADED,
-            D2D1_HWND_RENDER_TARGET_PROPERTIES, D2D1_PRESENT_OPTIONS_NONE,
-            D2D1_RENDER_TARGET_PROPERTIES, ID2D1Factory, ID2D1HwndRenderTarget,
-            ID2D1SolidColorBrush,
-        },
+            D2D1_COLOR_F, D2D1_ELLIPSE, D2D1_HWND_RENDER_TARGET_PROPERTIES,
+            D2D1_PRESENT_OPTIONS_NONE, D2D1_RENDER_TARGET_PROPERTIES,
+            D2D1_ROUNDED_RECT, D2D_POINT_2F, D2D_RECT_F, D2D_SIZE_U,
+            ID2D1Factory, ID2D1HwndRenderTarget, ID2D1SolidColorBrush,
+        }},
         System::LibraryLoader::GetModuleHandleW,
         UI::WindowsAndMessaging::{
-            BeginPaint, CreateWindowExW, DefWindowProcW, DispatchMessageW, EndPaint,
+            CreateWindowExW, DefWindowProcW, DispatchMessageW,
             GetMessageW, InvalidateRect, LoadCursorW, PostQuitMessage, RegisterClassW,
             SetTimer, ShowWindow, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT,
-            IDC_ARROW, MSG, PAINTSTRUCT, SW_SHOW, WM_DESTROY, WM_PAINT, WM_TIMER,
+            IDC_ARROW, MSG, SW_SHOW, WM_DESTROY, WM_PAINT, WM_TIMER,
             WNDCLASSW, WS_CAPTION, WS_OVERLAPPED, WS_SYSMENU, WS_MINIMIZEBOX,
         },
     },
@@ -55,23 +55,20 @@ pub fn run() -> Result<(), Box<dyn Error>> {
             w!("Luma — Liquid Glass Visualizer Preview"),
             WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
             CW_USEDEFAULT, CW_USEDEFAULT, 560, 620,
-            HWND::default(), None, instance, None,
+            None, None, Some(instance), None,
         )
-    };
-    if hwnd.0.is_null() {
-        return Err(std::io::Error::last_os_error().into());
-    }
+    }?;
 
     let renderer = Renderer::new(hwnd)?;
     RENDERER.with(|slot| *slot.borrow_mut() = Some(renderer));
     unsafe {
         ShowWindow(hwnd, SW_SHOW);
         // Idle animation is deliberately capped at 8 FPS.
-        SetTimer(hwnd, 1, 125, None);
+        SetTimer(Some(hwnd), 1, 125, None);
     }
 
     let mut message = MSG::default();
-    while unsafe { GetMessageW(&mut message, HWND::default(), 0, 0) }.as_bool() {
+    while unsafe { GetMessageW(&mut message, None, 0, 0) }.as_bool() {
         unsafe {
             TranslateMessage(&message);
             DispatchMessageW(&message);
@@ -123,7 +120,7 @@ impl Renderer {
         let factory: ID2D1Factory = unsafe {
             D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?
         };
-        let target_size = windows::Win32::Graphics::Direct2D::Common::D2D_SIZE_U {
+        let target_size = windows::Win32::Graphics::Direct2D::D2D_SIZE_U {
             width: 560,
             height: 620,
         };
@@ -160,11 +157,11 @@ impl Renderer {
 
         unsafe {
             self.target.BeginDraw();
-            self.target.Clear(Some(&D2D_COLOR_F { r: 0.012, g: 0.025, b: 0.045, a: 1.0 }));
+            self.target.Clear(Some(&D2D1_COLOR_F { r: 0.012, g: 0.025, b: 0.045, a: 1.0 }));
 
             // Frosted-glass card and a fine luminous edge.
-            let panel = windows::Win32::Graphics::Direct2D::Common::D2D1_ROUNDED_RECT {
-                rect: windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F {
+            let panel = D2D1_ROUNDED_RECT {
+                rect: D2D_RECT_F {
                     left: 22.0, top: 22.0, right: size.width - 22.0, bottom: size.height - 22.0,
                 },
                 radiusX: 28.0, radiusY: 28.0,
@@ -175,7 +172,7 @@ impl Renderer {
             // Bass halo placeholder: the live WASAPI stream will drive this
             // intensity once the capture worker is connected.
             let halo_radius = 94.0 + pulse * 8.0;
-            let halo = ellipse(centre.x, centre.y, halo_radius, halo_radius);
+            let halo = ellipse(centre.X, centre.Y, halo_radius, halo_radius);
             self.target.DrawEllipse(&halo, &self.violet, 2.0 + pulse * 3.0, None::<&windows::Win32::Graphics::Direct2D::ID2D1StrokeStyle>);
 
             // Circular radial bars; every bar begins outside the cover gap.
@@ -221,10 +218,10 @@ impl Renderer {
 }
 
 fn ellipse(x: f32, y: f32, radius_x: f32, radius_y: f32)
-    -> windows::Win32::Graphics::Direct2D::Common::D2D1_ELLIPSE
+    -> D2D1_ELLIPSE
 {
     windows::Win32::Graphics::Direct2D::Common::D2D1_ELLIPSE {
-        point: windows::Win32::Graphics::Direct2D::Common::D2D_POINT_2F { x, y },
+        point: D2D_POINT_2F { x, y },
         radiusX: radius_x,
         radiusY: radius_y,
     }
