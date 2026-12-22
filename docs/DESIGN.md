@@ -16,7 +16,11 @@ rather than create an always-on-top window.
 - Logarithmic frequency mapping.
 - Smooth attack and decay to reduce flicker.
 - Thin radial bars with configurable radius, length, colour, and opacity.
-- Album artwork clipped to a circle in the centre.
+- Album artwork is the circular centrepiece, cropped to a perfect circle and scaled to fit without distortion.
+- Radial spectrum bars surround the artwork on the outside; they must not cover the cover image.
+- Keep a subtle gap between the artwork edge and the inner ends of the spectrum bars so both remain visually distinct.
+- When artwork is unavailable, show Luma's fallback mark in the same circular centre area.
+- Track title and artist, when enabled, sit discreetly below the circle rather than over the artwork.
 - Minimal ambient idle motion after silence is detected.
 
 ## Album artwork and metadata
