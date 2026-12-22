@@ -1,0 +1,10 @@
+/target
+*.pdb
+*.ilk
+*.obj
+*.exe
+*.msi
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
