@@ -7,7 +7,7 @@ use windows::{
     core::{w, Result as WinResult},
     Win32::{
         Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM},
-        Graphics::{Gdi::{BeginPaint, EndPaint, PAINTSTRUCT}, Direct2D::{
+        Graphics::{Gdi::{BeginPaint, EndPaint, InvalidateRect, PAINTSTRUCT}, Direct2D::{
             D2D1CreateFactory, D2D1_FACTORY_TYPE_SINGLE_THREADED,
             D2D1_COLOR_F, D2D1_ELLIPSE, D2D1_HWND_RENDER_TARGET_PROPERTIES,
             D2D1_PRESENT_OPTIONS_NONE, D2D1_RENDER_TARGET_PROPERTIES,
@@ -17,7 +17,7 @@ use windows::{
         System::LibraryLoader::GetModuleHandleW,
         UI::WindowsAndMessaging::{
             CreateWindowExW, DefWindowProcW, DispatchMessageW,
-            GetMessageW, InvalidateRect, LoadCursorW, PostQuitMessage, RegisterClassW,
+            GetMessageW, LoadCursorW, PostQuitMessage, RegisterClassW,
             SetTimer, ShowWindow, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT,
             IDC_ARROW, MSG, SW_SHOW, WM_DESTROY, WM_PAINT, WM_TIMER,
             WNDCLASSW, WS_CAPTION, WS_OVERLAPPED, WS_SYSMENU, WS_MINIMIZEBOX,
@@ -118,7 +118,7 @@ struct Renderer {
 impl Renderer {
     fn new(hwnd: HWND) -> WinResult<Self> {
         let factory: ID2D1Factory = unsafe {
-            D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?
+            D2D1CreateFactory::<ID2D1Factory>(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?
         };
         let target_size = windows::Win32::Graphics::Direct2D::D2D_SIZE_U {
             width: 560,
