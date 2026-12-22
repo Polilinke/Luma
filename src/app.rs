@@ -8,11 +8,11 @@ use windows::{
     Win32::{
         Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM},
         Graphics::{Gdi::{BeginPaint, EndPaint, InvalidateRect, PAINTSTRUCT}, Direct2D::{
-            Common::{D2D1_COLOR_F, D2D_RECT_F, D2D_SIZE_U},
+            Common::{D2D1_COLOR_F, D2D1_RENDER_TARGET_PROPERTIES, D2D_RECT_F, D2D_SIZE_U},
             D2D1CreateFactory, D2D1_FACTORY_TYPE_SINGLE_THREADED,
             D2D1_ELLIPSE, D2D1_HWND_RENDER_TARGET_PROPERTIES,
-            D2D1_PRESENT_OPTIONS_NONE, D2D1_RENDER_TARGET_PROPERTIES,
-            D2D1_ROUNDED_RECT, ID2D1Factory1, ID2D1HwndRenderTarget, ID2D1SolidColorBrush,
+            D2D1_PRESENT_OPTIONS_NONE,
+            D2D1_ROUNDED_RECT, ID2D1Factory, ID2D1HwndRenderTarget, ID2D1SolidColorBrush,
         }},
         System::LibraryLoader::GetModuleHandleW,
         UI::WindowsAndMessaging::{
@@ -117,10 +117,10 @@ struct Renderer {
 
 impl Renderer {
     fn new(hwnd: HWND) -> WinResult<Self> {
-        let factory: ID2D1Factory1 = unsafe {
-            D2D1CreateFactory::<ID2D1Factory1>(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?
+        let factory: ID2D1Factory = unsafe {
+            D2D1CreateFactory::<ID2D1Factory>(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?
         };
-        let target_size = windows::Win32::Graphics::Direct2D::D2D_SIZE_U {
+        let target_size = windows::Win32::Graphics::Direct2D::Common::D2D_SIZE_U {
             width: 560,
             height: 620,
         };
@@ -172,7 +172,7 @@ impl Renderer {
             // Bass halo placeholder: the live WASAPI stream will drive this
             // intensity once the capture worker is connected.
             let halo_radius = 94.0 + pulse * 8.0;
-            let halo = ellipse(centre.x, centre.y, halo_radius, halo_radius);
+            let halo = ellipse(centre.X, centre.Y, halo_radius, halo_radius);
             self.target.DrawEllipse(&halo, &self.violet, 2.0 + pulse * 3.0, None::<&windows::Win32::Graphics::Direct2D::ID2D1StrokeStyle>);
 
             // Circular radial bars; every bar begins outside the cover gap.
