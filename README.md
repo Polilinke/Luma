@@ -1,54 +1,54 @@
 # Luma
 
-A lightweight native Windows desktop audio visualizer.
+A lightweight native Windows desktop audio visualizer built in Rust.
 
-**Current status:** early development. The repository currently contains the project foundation and implementation plan; it is not yet a working visualizer.
+## Version 0.2 foundation
 
-## Goals
+The repository now includes the core DSP and product foundations:
+- FFT-based spectrum analysis with 64 logarithmic bands, attack/release smoothing, and silence detection.
+- Renderer-independent circular-bar scene generation.
+- Album-art and current-track metadata model, designed for Windows GSMTC sessions.
+- Ambient idle-state model with a low-FPS target.
+- Persistent TOML settings for appearance, audio, ambient mode, desktop placement, and Windows startup preferences.
+- WASAPI loopback dependency selected for capturing the Windows system output mix.
+- Windows build workflow for compile/test validation.
 
-- Native Windows application; no Chromium, Electron, or wallpaper engine.
-- Capture all Windows output audio through WASAPI loopback.
-- Analyse the live signal with an FFT.
-- Render a clean circular frequency spectrum with Direct2D.
-- Sit on the desktop layer, behind ordinary application windows, without covering the taskbar.
-- Keep CPU and memory use low; reduce rendering work when audio is silent.
-- Read current-track metadata and album artwork from Windows media sessions when available.
+**Important:** This is an implementation milestone, not yet a finished desktop app. The native Direct2D renderer, actual WASAPI capture worker, GSMTC thumbnail retrieval, desktop-host window placement, settings UI, startup registration, and installer still require Windows integration and testing.
 
-## Album artwork
+## Design commitments
 
-The circular visualizer is designed with album art in its centre. Luma will use Windows Global System Media Transport Controls (GSMTC) to request the active media session's title, artist, and thumbnail. This is separate from WASAPI: loopback audio provides sound data, not song identity.
+- Native Rust; no Electron, Chromium, or wallpaper engine.
+- Direct2D rendering; no GPU-heavy web runtime.
+- WASAPI system loopback for browser, Spotify, games, and other Windows audio.
+- Circular radial spectrum with album art in the centre.
+- Ambient animation when audio is silent.
+- Desktop-layer window: ordinary windows cover Luma, taskbar remains unobstructed, and Luma never steals focus or intercepts clicks.
+- Low resource use: audio/DSP/rendering are separated; idle frame rate target is 8 FPS.
 
-Metadata and artwork availability depends on the player and whether it publishes a Windows media session. Spotify and supported browsers are intended targets; unsupported sessions will show Luma's built-in fallback artwork.
+## Build
 
-## Development
-
-The first milestone is the native window and rendering foundation. Audio capture, FFT analysis, media-session metadata, and Direct2D drawing will be added in separate, testable stages.
-
-### Requirements
-
-- Windows 10/11 x64
-- Rust stable toolchain
-- Windows SDK / Visual Studio C++ build tools
-
-### Build
+Requirements: Windows 10/11 x64, stable Rust, Windows SDK and Visual Studio C++ Build Tools.
 
 ```powershell
+cargo test
 cargo build --release
 ```
 
-The application is under active development. A successful build does not yet imply that all planned features are implemented.
+## Current implementation status
 
-## Roadmap
-
-- [ ] Native desktop-layer window
-- [ ] Direct2D device and render target
-- [ ] WASAPI loopback capture
-- [ ] FFT frequency analysis
-- [ ] Circular radial spectrum
-- [ ] GSMTC track metadata and album artwork
-- [ ] Ambient idle animation
-- [ ] Settings UI
-- [ ] Windows installer and startup option
+| Feature | Status |
+|---|---|
+| FFT + logarithmic frequency bands | Implemented in core |
+| Spectrum smoothing + silence detection | Implemented in core |
+| Circular visualizer scene geometry | Implemented in core |
+| Settings model + TOML persistence | Implemented in core |
+| Ambient mode state | Implemented in core |
+| WASAPI loopback | Dependency and interface added; worker pending |
+| GSMTC metadata/artwork | Data model added; Windows session integration pending |
+| Direct2D renderer | Pending |
+| Desktop-layer window/taskbar handling | Pending |
+| Settings UI and startup integration | Pending |
+| Installer | Pending |
 
 ## License
 
