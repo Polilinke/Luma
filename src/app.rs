@@ -6,9 +6,9 @@ use windows_numerics::Vector2;
 use windows::{
     core::{w, Result as WinResult},
     Win32::{
-        Foundation::{HWND, LPARAM, LRESULT, WPARAM},
+        Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM},
         Graphics::Direct2D::{
-            Common::D2D_COLOR_F,
+            Common::D2D1_COLOR_F,
             D2D1CreateFactory, D2D1_FACTORY_TYPE_SINGLE_THREADED,
             D2D1_HWND_RENDER_TARGET_PROPERTIES, D2D1_PRESENT_OPTIONS_NONE,
             D2D1_RENDER_TARGET_PROPERTIES, ID2D1Factory, ID2D1HwndRenderTarget,
@@ -30,7 +30,8 @@ thread_local! {
 }
 
 pub fn run() -> Result<(), Box<dyn Error>> {
-    let instance = unsafe { GetModuleHandleW(None)? }.into();
+    let module = unsafe { GetModuleHandleW(None)? };
+    let instance = HINSTANCE(module.0);
     let class_name = w!("LumaNativeWindow");
     let class = WNDCLASSW {
         style: CS_HREDRAW | CS_VREDRAW,
@@ -138,7 +139,7 @@ impl Renderer {
             )?
         };
         let make_brush = |r, g, b, a| unsafe {
-            target.CreateSolidColorBrush(&D2D_COLOR_F { r, g, b, a }, None)
+            target.CreateSolidColorBrush(&D2D1_COLOR_F { r, g, b, a }, None)
         };
         Ok(Self {
             target,
